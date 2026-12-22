@@ -1,0 +1,27 @@
+test_flujo_de_prestamo_y_concurrencia (tests.test_biblioteca.BibliotecaTest.test_flujo_de_prestamo_y_concurrencia) ... ok
+test_sigue_funcionando_si_cae_el_lider (tests.test_biblioteca.BibliotecaTest.test_sigue_funcionando_si_cae_el_lider) ... ok
+test_concurrent_cas_only_one_wins (tests.test_cluster.ClusterTest.test_concurrent_cas_only_one_wins) ... ok
+test_follower_forwards_to_leader (tests.test_cluster.ClusterTest.test_follower_forwards_to_leader) ... ok
+test_full_cluster_restart_recovers_from_disk (tests.test_cluster.ClusterTest.test_full_cluster_restart_recovers_from_disk) ... ok
+test_leader_crash_new_leader_keeps_committed_data (tests.test_cluster.ClusterTest.test_leader_crash_new_leader_keeps_committed_data) ... ok
+test_linearizable_read_after_write_from_any_node (tests.test_cluster.ClusterTest.test_linearizable_read_after_write_from_any_node) ... ok
+test_no_quorum_no_writes (tests.test_cluster.ClusterTest.test_no_quorum_no_writes)
+Con 2 de 3 nodos caídos no hay mayoría: el sistema elige consistencia (CP). ... ok
+test_partitioned_leader_cannot_commit_and_rejoins (tests.test_cluster.ClusterTest.test_partitioned_leader_cannot_commit_and_rejoins) ... ok
+test_restarted_node_catches_up (tests.test_cluster.ClusterTest.test_restarted_node_catches_up) ... ok
+test_retry_with_same_seq_is_not_duplicated (tests.test_cluster.ClusterTest.test_retry_with_same_seq_is_not_duplicated) ... ok
+test_single_leader_elected (tests.test_cluster.ClusterTest.test_single_leader_elected) ... ok
+test_write_is_replicated_to_all_nodes (tests.test_cluster.ClusterTest.test_write_is_replicated_to_all_nodes) ... ok
+test_cas (tests.test_statemachine.StateMachineTest.test_cas) ... ok
+test_determinism (tests.test_statemachine.StateMachineTest.test_determinism) ... ok
+test_duplicate_request_applied_once (tests.test_statemachine.StateMachineTest.test_duplicate_request_applied_once) ... ok
+test_put_get_delete (tests.test_statemachine.StateMachineTest.test_put_get_delete) ... ok
+test_version_is_log_index (tests.test_statemachine.StateMachineTest.test_version_is_log_index) ... ok
+test_survives_restart (tests.test_storage.StorageTest.test_survives_restart) ... ok
+test_torn_last_line_is_ignored (tests.test_storage.StorageTest.test_torn_last_line_is_ignored) ... ok
+test_truncate (tests.test_storage.StorageTest.test_truncate) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 17.422s
+
+OK

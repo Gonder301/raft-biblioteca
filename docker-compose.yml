@@ -1,0 +1,75 @@
+name: sd-proyecto
+# Clúster de 3 nodos Raft + servicio de biblioteca.
+#   docker compose up --build -d
+#   docker compose logs -f n1 n2 n3
+# Puertos en tu máquina: n1 -> 8001, n2 -> 8002, n3 -> 8003, biblioteca -> 8080
+
+x-nodo: &nodo
+  build: .
+  image: kvraft:1.0
+  restart: "no"
+  environment: &env
+    PORT: "8000"
+    DATA_DIR: /data
+    ELECTION_MIN: "1.5"
+    ELECTION_MAX: "3.0"
+    HEARTBEAT: "0.3"
+    RPC_TIMEOUT: "0.5"
+    REQUEST_TIMEOUT: "3.0"
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/status',timeout=1)"]
+    interval: 2s
+    timeout: 2s
+    retries: 10
+
+services:
+  n1:
+    <<: *nodo
+    container_name: n1
+    hostname: n1
+    environment:
+      <<: *env
+      NODE_ID: n1
+      PEERS: n2=http://n2:8000,n3=http://n3:8000
+    ports: ["8001:8000"]
+    volumes: ["datos_n1:/data"]
+
+  n2:
+    <<: *nodo
+    container_name: n2
+    hostname: n2
+    environment:
+      <<: *env
+      NODE_ID: n2
+      PEERS: n1=http://n1:8000,n3=http://n3:8000
+    ports: ["8002:8000"]
+    volumes: ["datos_n2:/data"]
+
+  n3:
+    <<: *nodo
+    container_name: n3
+    hostname: n3
+    environment:
+      <<: *env
+      NODE_ID: n3
+      PEERS: n1=http://n1:8000,n2=http://n2:8000
+    ports: ["8003:8000"]
+    volumes: ["datos_n3:/data"]
+
+  biblioteca:
+    image: kvraft:1.0
+    container_name: biblioteca
+    command: ["python", "biblioteca/app.py"]
+    environment:
+      PORT: "8080"
+      KV_NODES: http://n1:8000,http://n2:8000,http://n3:8000
+    ports: ["8080:8080"]
+    depends_on:
+      n1: {condition: service_healthy}
+      n2: {condition: service_healthy}
+      n3: {condition: service_healthy}
+
+volumes:
+  datos_n1:
+  datos_n2:
+  datos_n3:

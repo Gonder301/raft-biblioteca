@@ -1,0 +1,20 @@
+{
+  "name": "Raft: almacén clave-valor y biblioteca",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [8001, 8002, 8003, 8080],
+  "portsAttributes": {
+    "8001": { "label": "nodo n1" },
+    "8002": { "label": "nodo n2" },
+    "8003": { "label": "nodo n3" },
+    "8080": { "label": "biblioteca" }
+  },
+  "postStartCommand": "bash .devcontainer/iniciar.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

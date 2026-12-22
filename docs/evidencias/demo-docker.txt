@@ -1,0 +1,90 @@
+
+========================================================================
+  1. Estado del clúster: 3 nodos, un líder elegido por mayoría
+========================================================================
+     n1  follower  término=1   líder=n3    log=1    commit=1    claves=0
+     n2  follower  término=1   líder=n3    log=1    commit=1    claves=0
+   ★ n3  leader    término=1   líder=n3    log=1    commit=1    claves=0
+
+   El líder actual es n3. Los otros dos son seguidores.
+
+========================================================================
+  2. Servicio de biblioteca sobre el almacén replicado
+========================================================================
+   POST /libros -> 201 {"isbn": "978-66729", "titulo": "Sistemas Distribuidos: Conceptos y Diseño", "autor": "Coulouris", "ejemplares": ["978-66729-1", "978-66729-2"]}
+   POST /prestamos (978-66729-1, andres) -> 201 {"isbn": "978-66729", "estado": "prestado", "usuario": "andres", "desde": "2026-12-22T19:12:09", "ejemplar": "978-66729-1", "version": 5}
+
+   El mismo dato, leído directamente en cada nodo (lectura local):
+     n1: {"isbn": "978-66729", "estado": "prestado", "usuario": "andres", "desde": "2026-12-22T19:12:09"} (versión 5)
+     n2: {"isbn": "978-66729", "estado": "prestado", "usuario": "andres", "desde": "2026-12-22T19:12:09"} (versión 5)
+     n3: {"isbn": "978-66729", "estado": "prestado", "usuario": "andres", "desde": "2026-12-22T19:12:09"} (versión 5)
+
+========================================================================
+  3. Concurrencia: 10 alumnos piden el ejemplar libre AL MISMO TIEMPO
+========================================================================
+   alumno0: 201 PRÉSTAMO CONCEDIDO
+   alumno1: 409 otro usuario prestó el ejemplar 978-66729-2 un instante antes
+   alumno2: 409 otro usuario prestó el ejemplar 978-66729-2 un instante antes
+   alumno3: 409 otro usuario prestó el ejemplar 978-66729-2 un instante antes
+   alumno4: 409 el ejemplar 978-66729-2 ya está prestado
+   alumno5: 409 el ejemplar 978-66729-2 ya está prestado
+   alumno6: 409 otro usuario prestó el ejemplar 978-66729-2 un instante antes
+   alumno7: 409 el ejemplar 978-66729-2 ya está prestado
+   alumno8: 409 el ejemplar 978-66729-2 ya está prestado
+   alumno9: 409 el ejemplar 978-66729-2 ya está prestado
+
+   Concedidos: 1 (debe ser exactamente 1)
+
+========================================================================
+  4. Tolerancia a fallos: apagamos el líder de golpe
+========================================================================
+   Escribí 10 claves nota:0..9. Ahora: docker kill n3
+  $ docker kill n3
+
+   Nuevo líder: n2, elegido en 1.5 s
+     n1  follower  término=2   líder=n2    log=21   commit=21   claves=13
+   ★ n2  leader    término=2   líder=n2    log=21   commit=21   claves=13
+     n3  CAÍDO
+
+   ¿Siguen las 10 claves confirmadas? SÍ
+   Devolución con el líder nuevo -> 200 {"isbn": "978-66729", "estado": "disponible", "ejemplar": "978-66729-1", "version": 22}
+
+========================================================================
+  5. El nodo n3 vuelve y se pone al día
+========================================================================
+   Escribí 5 claves mientras estaba caído.
+  $ docker start n3
+     n1  follower  término=2   líder=n2    log=27   commit=27   claves=18
+   ★ n2  leader    término=2   líder=n2    log=27   commit=27   claves=18
+     n3  follower  término=2   líder=n2    log=27   commit=27   claves=18
+
+   Lectura local en n3: mientras_caido:4 = 4 (lo recibió del líder al volver)
+
+========================================================================
+  6. Partición de red (teorema CAP): aislamos al líder
+========================================================================
+  $ docker network disconnect sd-proyecto_default n2
+
+   n2 quedó solo (minoría). Intento escribir en él desde dentro del contenedor:
+   RECHAZADO: HTTP Error 503: Service Unavailable {"error": "la entrada 28 no se confirmó en 3.0s (¿no hay mayoría de nodos alcanzables?)", "node": "n2"}
+
+   La mayoría (2 nodos) eligió a n3 y sigue atendiendo:
+   {"index": 29, "term": 3, "ok": true, "key": "durante_particion", "version": 29, "served_by": "n3"}
+  $ docker network connect sd-proyecto_default n2
+
+   Red restablecida. n2 vuelve como seguidor y descarta la escritura no confirmada:
+     n1  follower  término=3   líder=n3    log=29   commit=29   claves=19
+     n2  follower  término=3   líder=n3    log=29   commit=29   claves=19
+   ★ n3  leader    término=3   líder=n3    log=29   commit=29   claves=19
+   aislado en n2: clave no encontrada
+
+========================================================================
+  7. Prueba de carga (8 clientes, 50% lecturas)
+========================================================================
+Clientes: 8  Ops/cliente: 100  Lecturas: 50%
+Operaciones correctas: 800   errores: 0   tiempo: 2.76 s
+Rendimiento: 289.3 ops/s
+Escrituras  n=406   media=   22.8 ms p50=   17.9 ms p95=   27.7 ms p99=   34.8 ms máx= 1049.5 ms
+Lecturas    n=394   media=   18.1 ms p50=   18.3 ms p95=   29.5 ms p99=   35.9 ms máx=   42.7 ms
+
+Fin de la demostración.

@@ -1,0 +1,22 @@
+A) Rendimiento (100 operaciones por cliente)
+clientes  lecturas    ops/s  p50 escr.  p95 escr.  p50 lect.
+       1        0%    148.9      6.5ms      8.1ms       -   
+       4        0%    347.1     11.0ms     15.0ms       -   
+       8        0%    378.3     14.3ms     21.8ms       -   
+      16        0%    354.5     16.6ms     30.1ms       -   
+       1       50%    166.2      6.9ms      7.8ms      5.2ms
+       4       50%    304.3     12.7ms     18.5ms     12.4ms
+       8       50%    319.2     18.4ms     28.9ms     19.1ms
+      16       50%    323.8     21.3ms     36.8ms     22.6ms
+       1       90%    233.3      5.4ms      5.5ms      4.2ms
+       4       90%    352.3     11.8ms     18.5ms     10.7ms
+       8       90%    236.9     23.7ms     34.7ms     23.0ms
+      16       90%    303.6     27.0ms     48.4ms     28.9ms
+
+B) Caída del líder: tiempo máximo sin poder escribir (escritura cada 50 ms)
+   repetición 1: líder n3 apagado -> nuevo líder n1; escrituras detenidas 1.74 s
+   repetición 2: líder n1 apagado -> nuevo líder n3; escrituras detenidas 3.16 s
+   repetición 3: líder n3 apagado -> nuevo líder n2; escrituras detenidas 1.70 s
+   repetición 4: líder n2 apagado -> nuevo líder n1; escrituras detenidas 2.02 s
+   repetición 5: líder n1 apagado -> nuevo líder n3; escrituras detenidas 2.11 s
+   media 2.14 s, mínimo 1.70 s, máximo 3.16 s
